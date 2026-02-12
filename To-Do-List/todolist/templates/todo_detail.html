@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ list.name }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            display: flex;
+            justify-content: center;
+            padding: 40px 15px;
+            color: #fff;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: #00d4ff;
+            font-weight: 500;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .add-btn {
+            background: #00c9a7;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #00a889;
+        }
+
+        .task-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.15);
+            margin-bottom: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .task-card:hover {
+            transform: scale(1.02);
+        }
+
+        .task-info strong {
+            font-size: 16px;
+        }
+
+        .task-time {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .update-btn {
+            background: #ffc107;
+            color: black;
+        }
+
+        .update-btn:hover {
+            background: #e0a800;
+        }
+
+        .delete-btn {
+            background: #ff4b5c;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #e63b4c;
+        }
+
+        .save-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #218838;
+        }
+
+        .cancel-link {
+            color: #ccc;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .empty-text {
+            text-align: center;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="header">
+        <h1>📋 {{ list.name }}</h1>
+        <a href="/" class="back-link">← Back</a>
+    </div>
+
+    <!-- Add New Item -->
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="item_title" placeholder="Add new task..." required>
+            <button class="add-btn">Add</button>
+        </form>
+    </div>
+
+    <!-- Task List -->
+    {% for item in list.items.all %}
+    <div class="task-card">
+
+        {% if edit_item_id == item.id|stringformat:"s" %}
+            <!-- EDIT MODE -->
+            <form method="post" style="width:100%;">
+                {% csrf_token %}
+                <input type="text" name="new_title" value="{{ item.title }}" required>
+
+                <div class="actions" style="margin-top:10px;">
+                    <button class="save-btn" name="update_item" value="{{ item.id }}">
+                        Save
+                    </button>
+                    <a class="cancel-link" href="{% url 'todo-detail' list.id %}">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        {% else %}
+            <!-- NORMAL VIEW -->
+            <div class="task-info">
+                <strong>{{ item.title }}</strong><br>
+                <span class="task-time">
+                    {{ item.created_at|date:"d M Y, H:i" }}
+                </span>
+            </div>
+
+            <div class="actions">
+                <a href="?edit={{ item.id }}">
+                    <button type="button" class="update-btn">Update</button>
+                </a>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <button class="delete-btn" name="delete_item" value="{{ item.id }}">
+                        Delete
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+
+    </div>
+    {% empty %}
+        <p class="empty-text">No tasks added yet.</p>
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

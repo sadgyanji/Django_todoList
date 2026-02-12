@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>My Todo Lists</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+             background: linear-gradient(135deg, #141e30, #243b55);
+            display: flex;
+            justify-content: center;
+            padding: 40px 15px;
+            color: #fff;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .card h3 {
+            margin: 0;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .add-btn {
+            background: #00c9a7;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #00a889;
+        }
+
+        .delete-btn {
+            background: #ff4b5c;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #e63b4c;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            margin-bottom: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .list-item:hover {
+            transform: scale(1.02);
+        }
+
+        .list-item a {
+            text-decoration: none;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .empty-text {
+            text-align: center;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Todo Lists</h1>
+
+    <!-- Add List Card -->
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="list_name" placeholder="Enter new list name..." required>
+            <button class="add-btn">Add</button>
+        </form>
+    </div>
+
+    <!-- Existing Lists -->
+    {% for list in lists %}
+        <div class="list-item">
+            <a href="{% url 'todo-detail' list.id %}">
+                {{ list.name }}
+            </a>
+
+            <form method="post">
+                {% csrf_token %}
+                <button class="delete-btn" name="delete_list" value="{{ list.id }}">
+                    Delete
+                </button>
+            </form>
+        </div>
+    {% empty %}
+        <p class="empty-text">No todo lists created yet.</p>
+    {% endfor %}
+
+</div>
+
+</body>
+</html>
